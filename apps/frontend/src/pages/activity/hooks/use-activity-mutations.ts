@@ -28,8 +28,9 @@ import {
   InternalTransferPairResponse,
 } from "@/lib/types";
 import { chargeLinesForCopy } from "@/lib/activity-charges";
+import { calculateTradeFinalAmount } from "@/lib/activity-final-amount";
 import { isSecuritiesTransfer } from "@/lib/activity-utils";
-import { ActivityType, InstrumentType } from "@/lib/constants";
+import { ActivityType, InstrumentType, METADATA_CONTRACT_MULTIPLIER } from "@/lib/constants";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { NewActivityFormValues } from "../components/forms/schemas";
@@ -136,6 +137,7 @@ export function useActivityMutations(
         isExternal: _isExternal,
         direction: _direction,
         toAccountId: _toAccountId,
+        includeCashDeposit,
         sourceAmount: _sourceAmount,
         destinationAmount: _destinationAmount,
         sourceCurrency: _sourceCurrency,
@@ -161,6 +163,7 @@ export function useActivityMutations(
         isExternal?: boolean;
         direction?: string;
         toAccountId?: string;
+        includeCashDeposit?: boolean;
         sourceAmount?: number;
         destinationAmount?: number;
         sourceCurrency?: string;
@@ -196,6 +199,41 @@ export function useActivityMutations(
         // Serialize metadata object to JSON string for backend
         metadata: metadata ? JSON.stringify(metadata) : undefined,
       };
+
+      if (includeCashDeposit && createPayload.activityType === ActivityType.BUY) {
+        const totalCost =
+          amount ??
+          calculateTradeFinalAmount({
+            activityType: ActivityType.BUY,
+            instrumentType: symbolInstrumentType ?? "",
+            quantity,
+            unitPrice,
+            fee,
+            tax,
+            contractMultiplier: metadata?.[METADATA_CONTRACT_MULTIPLIER],
+            currency: createPayload.currency,
+          });
+        // One bulk save, so the deposit is never recorded without its buy.
+        const result = await saveActivities({
+          creates: [
+            {
+              accountId: createPayload.accountId,
+              activityType: ActivityType.DEPOSIT,
+              activityDate: createPayload.activityDate,
+              amount: toDecimalPayload(totalCost),
+              currency: createPayload.currency,
+              comment: `Cash deposit for ${assetId ?? "buy"} purchase`,
+            },
+            createPayload,
+          ],
+        });
+        const buy = result.created.find((a) => a.activityType === ActivityType.BUY);
+        if (!buy) {
+          throw new Error(result.errors.map((e) => e.message).join("; "));
+        }
+        return buy;
+      }
+
       // Backend handles quote creation for MANUAL pricing mode
       return await createActivity(createPayload);
     },

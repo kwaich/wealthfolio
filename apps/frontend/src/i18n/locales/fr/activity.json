@@ -601,6 +601,8 @@
     "label_asset": "Actif",
     "label_symbol": "Symbole",
     "label_symbol_optional": "Symbole (facultatif)",
+    "include_cash_deposit": "Inclure un dépôt d’espèces",
+    "include_cash_deposit_hint": "Enregistre aussi un dépôt du coût total de l’achat.",
     "label_notes": "Notes",
     "label_amount": "Montant",
     "label_price": "Prix",

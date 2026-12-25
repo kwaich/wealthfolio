@@ -601,6 +601,8 @@
     "label_asset": "Ativo",
     "label_symbol": "Símbolo",
     "label_symbol_optional": "Símbolo (opcional)",
+    "include_cash_deposit": "Incluir depósito em dinheiro",
+    "include_cash_deposit_hint": "Também regista um depósito no valor total da compra.",
     "label_notes": "Notas",
     "label_amount": "Valor",
     "label_price": "Preço",

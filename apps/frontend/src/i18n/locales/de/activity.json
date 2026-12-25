@@ -480,6 +480,8 @@
     "label_asset": "Wertpapier",
     "label_symbol": "Symbol",
     "label_symbol_optional": "Symbol (optional)",
+    "include_cash_deposit": "Bareinzahlung einschließen",
+    "include_cash_deposit_hint": "Erfasst zusätzlich eine Einzahlung über die gesamten Kaufkosten.",
     "label_notes": "Notizen",
     "label_amount": "Betrag",
     "label_price": "Preis",

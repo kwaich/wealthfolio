@@ -471,6 +471,57 @@ describe("useActivityMutations", () => {
       }),
     );
   });
+
+  const fundedBuy = {
+    accountId: "acc-1",
+    activityType: ActivityType.BUY,
+    activityDate: "2026-03-19T00:00:00.000Z",
+    assetId: "AAPL260417C00150000",
+    quantity: 2,
+    unitPrice: 3,
+    fee: 1,
+    tax: 2,
+    currency: "USD",
+    symbolInstrumentType: "OPTION",
+    includeCashDeposit: true,
+  };
+
+  it.each([
+    ["calculated", undefined, "603"],
+    ["custom", 650, "650"],
+  ])("saves a deposit for the %s total with a funded buy", async (_, amount, deposited) => {
+    adapterMocks.saveActivities.mockResolvedValue({
+      created: [{ activityType: ActivityType.DEPOSIT }, { activityType: ActivityType.BUY }],
+      errors: [],
+    });
+    const { result } = renderHook(() => useActivityMutations(), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await result.current.addActivityMutation.mutateAsync({ ...fundedBuy, amount } as never);
+    });
+
+    expect(adapterMocks.createActivity).not.toHaveBeenCalled();
+    expect(adapterMocks.saveActivities).toHaveBeenCalledWith({
+      creates: [
+        expect.objectContaining({ activityType: ActivityType.DEPOSIT, amount: deposited }),
+        expect.objectContaining({ activityType: ActivityType.BUY, quantity: "2" }),
+      ],
+    });
+  });
+
+  it("fails a funded buy when the bulk save reports errors", async () => {
+    adapterMocks.saveActivities.mockResolvedValue({
+      created: [],
+      errors: [{ message: "Rejected" }],
+    });
+    const { result } = renderHook(() => useActivityMutations(), { wrapper: createWrapper() });
+
+    await act(async () => {
+      await expect(
+        result.current.addActivityMutation.mutateAsync(fundedBuy as never),
+      ).rejects.toThrow("Rejected");
+    });
+  });
 });
 
 vi.mock("@/features/spending/components/activity-split-review-provider", () => ({

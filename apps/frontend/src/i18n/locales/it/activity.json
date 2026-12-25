@@ -601,6 +601,8 @@
     "label_asset": "Asset",
     "label_symbol": "Simbolo",
     "label_symbol_optional": "Simbolo (facoltativo)",
+    "include_cash_deposit": "Includi deposito di contanti",
+    "include_cash_deposit_hint": "Registra anche un deposito pari al costo totale dell’acquisto.",
     "label_notes": "Note",
     "label_amount": "Importo",
     "label_price": "Prezzo",
